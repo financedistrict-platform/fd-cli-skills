@@ -32,12 +32,12 @@ The `fdx` CLI is the Finance District platform CLI with two service areas:
 The `fdx` CLI must be available. Check with:
 
 ```bash
-which fdx
+fdx --version
 ```
 
 If `fdx` is not installed, ask the human to install it with `npm install -g @financedistrict/fdx`, or offer to run the installation with their approval.
 
-This skill requires `fdx` 0.6.0 or later. Check with `fdx --version`. If it is older, ask the human to upgrade with the same command before running any other `fdx` command.
+This skill requires `fdx` 0.6.0 or later. If the version is older, ask the human to upgrade with the same command before running any other `fdx` command.
 
 ## 2. Tool Discovery with --help
 
@@ -147,7 +147,7 @@ For detailed chain capabilities, safety notes, and advanced patterns, see [refer
 
 ## 6. Prism Workflows
 
-Prism is the Finance District payment gateway purpose-built for agentic commerce. Use `fdx prism` to list all available tools. Always complete the pre-operation checklist (Section 4) before executing any workflow below.
+Prism is the Finance District payment gateway purpose-built for agentic commerce. Use `fdx read prism` to list the read-only tools and `fdx prism` to list all tools. Always complete the pre-operation checklist (Section 4) before executing any workflow below.
 
 ### Setting up as a merchant
 

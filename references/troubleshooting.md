@@ -22,7 +22,7 @@
 | "Swap failed" | Slippage exceeded or DEX error | Retry with higher slippage tolerance |
 | "Invalid strategyId" | Strategy no longer available | Re-run `discoverYieldStrategies` for current IDs |
 | "No x402 payment requirements found" | URL is not x402-enabled | Verify the URL supports x402 |
-| "tool not found" | Misspelled or unavailable tool | Run `fdx wallet` or `fdx prism` to list available tools |
+| "tool not found" | Misspelled or unavailable tool | Run `fdx read wallet` / `fdx read prism` for read-only tools, or `fdx wallet` / `fdx prism` for all tools |
 | "provider not found" | Prism onboarding incomplete | Set account type with `updateProviderAccountType` |
 
 ## Diagnostic Commands
@@ -32,7 +32,7 @@ When investigating issues, collect this information:
 ```bash
 fdx --version                         # CLI version (works without auth)
 fdx status                            # authentication state
-fdx wallet getWalletOverview --chainKey <chain>  # wallet state on relevant chain
+fdx read wallet getWalletOverview --chainKey <chain>  # wallet state on relevant chain
 ```
 
 ## Reporting Issues

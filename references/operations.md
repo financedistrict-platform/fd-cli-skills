@@ -11,7 +11,7 @@ This reference covers wallet workflow patterns, chain capabilities, and safety c
 | DeFi Yield | Yes | Yes | No |
 | x402 Payments | Yes | Yes | No |
 
-Common chain keys: `ethereum`, `polygon`, `arbitrum`, `base`, `optimism`, `avalanche`, `bsc`, `solana`, `bitcoin`. Run `fdx wallet getWalletOverview` to see all available chains.
+Common chain keys: `ethereum`, `polygon`, `arbitrum`, `base`, `optimism`, `avalanche`, `bsc`, `solana`, `bitcoin`. Run `fdx read wallet getWalletOverview` to see all available chains.
 
 ## Sending Tokens — Safety Patterns
 
@@ -50,4 +50,4 @@ There is no CLI onramp command. The wallet is funded by:
 - Solana: near-instant
 - Exchange withdrawals: additional processing time on the exchange side
 
-After funding, verify with `fdx wallet getWalletOverview --chainKey <chain>`.
+After funding, verify with `fdx read wallet getWalletOverview --chainKey <chain>`.

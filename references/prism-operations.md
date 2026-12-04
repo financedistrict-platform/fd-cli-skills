@@ -7,13 +7,13 @@ This reference covers Prism workflow patterns and configuration guidance. For in
 Setting up a new merchant follows this sequence:
 
 1. **Authenticate**: Complete onboarding if not already authenticated (`fdx status`)
-2. **Discover the provider catalog**: `fdx prism getProviderInfo --includeCountries true` — learn valid country codes, networks, and token symbols before creating the Project
+2. **Discover the provider catalog**: `fdx read prism getProviderInfo --includeCountries true` — learn valid country codes, networks, and token symbols before creating the Project
 3. **Create a Project**: `fdx prism createProject` — sets storefront, platform, country, environment, settlement networks, currencies, and wallet source together, and activates the Project
-4. **Check for outstanding config**: `fdx prism listMissingProjectSettings` — an empty list means nothing is left to fill in
+4. **Check for outstanding config**: `fdx read prism listMissingProjectSettings` — an empty list means nothing is left to fill in
 5. **Fill any gaps**: `fdx prism updateSettlementCurrencies` / `fdx prism updateSettlementFx` as needed
 6. **Create a Project Identify Token**: `fdx prism manageProjectIdentifyToken --action create --expiration <30d|180d|365d|none>` — the secret is returned **only once** on creation, so save it immediately
 7. **Invite staff** (optional): `fdx prism manageStaff --action invite`
-8. **Check status**: `fdx prism getProjectOverview` — the recommended entry point for reading a Project's status going forward
+8. **Check status**: `fdx read prism getProjectOverview` — the recommended entry point for reading a Project's status going forward
 
 ## Projects
 
@@ -45,7 +45,7 @@ Staff members are users granted access to a specific Project. Each `(projectId, 
 
 ### Workflow
 
-1. **List current staff**: `fdx prism listStaff` — returns all staff with `staffId`, email, `projectId`, status (`Active`/`Revoked`), `invitedAt`, and `revokedAt`
+1. **List current staff**: `fdx read prism listStaff` — returns all staff with `staffId`, email, `projectId`, status (`Active`/`Revoked`), `invitedAt`, and `revokedAt`
 2. **Invite**: Grant a user access to a project by email (reactivates if previously revoked on that project)
 3. **Revoke**: Remove access from a specific project by `staffId`
 4. **Multi-project**: To invite a user to several projects, call `invite` once per project
@@ -54,10 +54,10 @@ Staff members are users granted access to a specific Project. Each `(projectId, 
 
 ```bash
 # List all staff across tenant
-fdx prism listStaff
+fdx read prism listStaff
 
 # List staff for a specific project
-fdx prism listStaff --projectId "project-guid"
+fdx read prism listStaff --projectId "project-guid"
 
 # Invite staff to a specific project (reactivates if previously revoked)
 fdx prism manageStaff --action invite --projectId "project-guid" --email staff@example.com
@@ -85,7 +85,7 @@ fdx prism manageStaff --action revoke --projectId "project-guid" --staffId "staf
 
 Settlement wallets define where a Project's payments are received.
 
-- **Read**: `fdx prism getWalletSettings` — the authoritative settlement destination: wallet source, the merchant's own saved addresses, and the effective receiving address per network
+- **Read**: `fdx read prism getWalletSettings` — the authoritative settlement destination: wallet source, the merchant's own saved addresses, and the effective receiving address per network
 - **Update**: `fdx prism updateWalletSettings --walletSource <fd-agent|own>` — `fd-agent` routes every network to the FD-managed agent wallet; `own` uses the merchant's own addresses, either one `--walletAddress` for every network or a per-network `--networkWallets` mapping (CAIP-2 network id → address)
 - This moves real money — confirm the addresses with the merchant before calling `updateWalletSettings`, and verify the result with `getWalletSettings` afterward
 - Use `--help` on `updateWalletSettings` for the exact parameters
