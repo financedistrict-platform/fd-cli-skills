@@ -33,7 +33,6 @@ allowed-tools:
   - "Bash(fdx prism listExtensions:*)"
   - "Bash(fdx prism listMissingProjectSettings:*)"
   - "Bash(fdx prism listPayments:*)"
-  - "Bash(fdx prism listProjectIdentifyTokens:*)"
   - "Bash(fdx prism listProjects:*)"
   - "Bash(fdx prism listStaff:*)"
 metadata:
@@ -64,6 +63,8 @@ which fdx
 
 If `fdx` is not installed, ask the human to install it with `npm install -g @financedistrict/fdx`, or offer to run the installation with their approval.
 
+This skill requires `fdx` 0.6.0 or later. Check with `fdx --version`. If it is older, ask the human to upgrade with the same command before running any other `fdx` command.
+
 ## 2. Tool Discovery with --help
 
 The `fdx` CLI has comprehensive built-in help. **Use it as your primary source for tool parameters, input formats, and output structures.** Do not guess parameters — always check `--help` first.
@@ -79,7 +80,21 @@ All commands return structured JSON.
 
 ## 3. Authentication
 
-Authentication uses email OTP — no browser required. The account belongs to the human, so always use their own email address. Do not create inboxes or register with throwaway addresses.
+Authentication uses email OTP — no browser required.
+
+### Autonomous Path (with email inbox access)
+
+If you have access to an email inbox (e.g. via AgentMail.to or another email API tool):
+
+1. Create or use an existing email inbox
+2. Register: `fdx register --email <inbox-email>`
+3. Read the 8-digit OTP from the inbox
+4. Verify: `fdx verify --code <OTP>`
+5. Confirm: `fdx status`
+
+### Human-Assisted Path
+
+If you do not have email inbox access:
 
 1. Ask the human for their email address
 2. New users: `fdx register --email <email>` / Returning users: `fdx login --email <email>`
@@ -87,7 +102,7 @@ Authentication uses email OTP — no browser required. The account belongs to th
 4. Verify: `fdx verify --code <OTP>`
 5. Confirm: `fdx status`
 
-For details on register vs login and credential storage, see [references/authentication.md](references/authentication.md).
+For details on autonomous email setup, register vs login, and credential storage, see [references/authentication.md](references/authentication.md).
 
 ### Endpoint safety
 
@@ -195,7 +210,7 @@ For diagnostic commands and issue reporting, see [references/troubleshooting.md]
 
 Consult these for deeper guidance on specific topics. **Do not load them all — only read the one relevant to your current task.**
 
-- [references/authentication.md](references/authentication.md) — register vs login, credential storage, logout
+- [references/authentication.md](references/authentication.md) — autonomous email setup, register vs login, credential storage, logout
 - [references/operations.md](references/operations.md) — chain capability matrix, safety patterns, advanced wallet workflows
 - [references/prism-operations.md](references/prism-operations.md) — merchant setup patterns, Project configuration, Project Identify Token and settlement wallet management
 - [references/x402-payment-flow.md](references/x402-payment-flow.md) — x402 protocol flow, authorizePayment usage, and getX402Content fallback
