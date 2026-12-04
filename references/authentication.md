@@ -1,19 +1,6 @@
 # Onboarding & Authentication
 
-## Autonomous Email Setup with AgentMail
-
-For fully autonomous onboarding without human assistance, set up an email inbox using [AgentMail](https://www.agentmail.to/) (docs: https://docs.agentmail.to/llms.txt).
-
-### Workflow
-
-1. **Create an inbox** via AgentMail API — `POST /inboxes` to provision a new mailbox
-2. **Register** with the inbox email: `fdx register --email <agentmail-address>`
-3. **Read the OTP** — poll `GET /inboxes/{inbox_id}/messages` or use WebSockets for real-time delivery. AgentMail also supports webhooks (`message_received` event) for immediate notification
-4. **Extract the 8-digit code** from the email body
-5. **Complete verification**: `fdx verify --code <OTP>`
-6. **Confirm**: `fdx status`
-
-Other email API services work equally well — any tool that lets you create an inbox and read incoming messages.
+The account belongs to the human. Always sign up or sign in with the human's own email address and let them share the OTP. Do not create inboxes or register with throwaway addresses.
 
 ## Register vs Login
 
