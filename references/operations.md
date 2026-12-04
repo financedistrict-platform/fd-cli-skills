@@ -1,6 +1,6 @@
 # Wallet Operations Reference
 
-This reference covers wallet workflow patterns, chain capabilities, and safety considerations. For individual tool parameters, use `fdx wallet <method> --help`.
+This reference covers wallet workflow patterns, chain capabilities, and safety considerations. For individual tool parameters, use `fdx read wallet <method> --help`.
 
 ## Chain Capabilities
 

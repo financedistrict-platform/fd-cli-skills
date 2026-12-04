@@ -4,37 +4,11 @@ description: Manage agent crypto wallets and merchant payments via the Finance D
 user-invocable: true
 disable-model-invocation: false
 allowed-tools:
-  - "Bash(which fdx)"
-  - "Bash(fdx)"
-  - "Bash(fdx --help)"
   - "Bash(fdx --version)"
-  - "Bash(fdx services)"
+  - "Bash(fdx --help)"
   - "Bash(fdx status)"
-  - "Bash(fdx wallet)"
-  - "Bash(fdx wallet getMyInfo:*)"
-  - "Bash(fdx wallet getWalletOverview:*)"
-  - "Bash(fdx wallet getAccountActivity:*)"
-  - "Bash(fdx wallet getTokenPrice:*)"
-  - "Bash(fdx wallet resolveNameService:*)"
-  - "Bash(fdx wallet discoverYieldStrategies:*)"
-  - "Bash(fdx wallet getYieldPositions:*)"
-  - "Bash(fdx wallet getRedemptionRequests:*)"
-  - "Bash(fdx prism)"
-  - "Bash(fdx prism getEarnings:*)"
-  - "Bash(fdx prism getPaymentDetails:*)"
-  - "Bash(fdx prism getPaymentsSummary:*)"
-  - "Bash(fdx prism getProjectDetails:*)"
-  - "Bash(fdx prism getProjectOverview:*)"
-  - "Bash(fdx prism getProviderInfo:*)"
-  - "Bash(fdx prism getRecentPayments:*)"
-  - "Bash(fdx prism getSettlementMetrics:*)"
-  - "Bash(fdx prism getSettlementSettings:*)"
-  - "Bash(fdx prism getWalletSettings:*)"
-  - "Bash(fdx prism listExtensions:*)"
-  - "Bash(fdx prism listMissingProjectSettings:*)"
-  - "Bash(fdx prism listPayments:*)"
-  - "Bash(fdx prism listProjects:*)"
-  - "Bash(fdx prism listStaff:*)"
+  - "Bash(fdx services)"
+  - "Bash(fdx read *)"
 metadata:
   openclaw:
     emoji: "🏦"
@@ -70,13 +44,19 @@ This skill requires `fdx` 0.6.0 or later. Check with `fdx --version`. If it is o
 The `fdx` CLI has comprehensive built-in help. **Use it as your primary source for tool parameters, input formats, and output structures.** Do not guess parameters — always check `--help` first.
 
 ```bash
-fdx wallet                        # list all wallet tools
-fdx prism                         # list all Prism tools
-fdx wallet <method> --help        # full details for a specific wallet tool
-fdx prism <method> --help         # full details for a specific Prism tool
+fdx read wallet                   # list all wallet tools
+fdx read prism                    # list all Prism tools
+fdx read wallet <method> --help   # full details for a specific wallet tool
+fdx read prism <method> --help    # full details for a specific Prism tool
 ```
 
 All commands return structured JSON.
+
+### Read vs write
+
+- Run read-only tools with `fdx read wallet <method>` or `fdx read prism <method>`. The CLI only runs a tool through `fdx read` if the server marks it read-only, so these run without asking the human.
+- Run every other tool with `fdx wallet <method>` or `fdx prism <method>`. The human approves each call.
+- If `fdx read` refuses a tool, it is not read-only. Run it with `fdx wallet` / `fdx prism` and follow the pre-operation checklist in Section 4.
 
 ## 3. Authentication
 
@@ -113,7 +93,7 @@ Never set `FDX_*` environment variables, edit files under `~/.fdx/`, or run `fdx
 Before any wallet operation, always:
 
 1. **Check authentication**: `fdx status` — if not authenticated, complete Section 3 first
-2. **Check balances**: `fdx wallet getWalletOverview --chainKey <chain>` — verify sufficient token balance AND native gas token balance
+2. **Check balances**: `fdx read wallet getWalletOverview --chainKey <chain>` — verify sufficient token balance AND native gas token balance
 3. **Confirm with the human** before executing irreversible operations (transfers, swaps, deposits) — state the amount, asset, chain, and recipient clearly
 4. **Do not assume** — if any detail is ambiguous (chain, token, amount, recipient), ask for clarification
 
@@ -190,7 +170,7 @@ For detailed Prism workflow patterns, see [references/prism-operations.md](refer
 - **Use --help liberally**: When unsure about a tool's parameters or behavior, check `--help` before guessing
 - **Smart Accounts**: Use existing Smart Account addresses as `--fromAccountAddress` in transfers, swaps, and yield operations
 - **Confirm before executing**: Any operation that moves funds requires human confirmation first
-- **Discover available tools**: Run `fdx wallet` or `fdx prism` with no arguments to see what's available
+- **Discover available tools**: Run `fdx read wallet` or `fdx read prism` with no arguments to see what's available
 
 ## 8. Troubleshooting
 
@@ -201,7 +181,7 @@ For detailed Prism workflow patterns, see [references/prism-operations.md](refer
 | "SESSION_EXPIRED" / "AUTH_REFRESH_FAILED" | Refresh token expired — run `fdx login` again                           |
 | "Insufficient balance"                    | Check balance with `getWalletOverview`; fund or swap                    |
 | "No liquidity"                            | Try smaller amount or different token pair                              |
-| "tool not found"                          | Run `fdx wallet` or `fdx prism` to list available tools; check spelling |
+| "tool not found"                          | Run `fdx read wallet` or `fdx read prism` to list available tools; check spelling |
 | "provider not found"                      | Complete Prism onboarding — set account type with `updateProviderAccountType` |
 
 For diagnostic commands and issue reporting, see [references/troubleshooting.md](references/troubleshooting.md).

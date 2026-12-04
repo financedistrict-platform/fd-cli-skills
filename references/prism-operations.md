@@ -1,6 +1,6 @@
 # Prism Merchant Operations Reference
 
-This reference covers Prism workflow patterns and configuration guidance. For individual tool parameters, use `fdx prism <method> --help`.
+This reference covers Prism workflow patterns and configuration guidance. For individual tool parameters, use `fdx read prism <method> --help`.
 
 ## Merchant Setup Workflow
 
