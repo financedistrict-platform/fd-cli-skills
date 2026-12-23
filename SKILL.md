@@ -151,7 +151,7 @@ Prism is the Finance District payment gateway purpose-built for agentic commerce
 
 ### Setting up as a merchant
 
-`getProviderInfo` (with `includeCountries=true`) → `createProject` → `listMissingProjectSettings` → `updateSettlementCurrencies` / `updateSettlementFx` → `manageProjectIdentifyToken` action=create with an expiration → `manageStaff` action=invite → `getProjectOverview`.
+`getProviderInfo` (with `includeCountries=true`) → `createProject` with a `channelType` → `listChannels` to get the `channelId` → `listMissingProjectSettings` → `updateSettlementCurrencies` / `updateSettlementFx` with `--channelId` → `manageProjectIdentifyToken` action=create with `--channelId` and an expiration → `manageStaff` action=invite → `getProjectOverview`.
 
 `getProjectOverview` is the recommended entry point for reading a Project's status going forward. `manageProjectIdentifyToken` action=create accepts `expiration` (`30d` | `180d` | `365d` | `none`, where `none` means a key that never expires).
 
@@ -161,7 +161,11 @@ Use the payment and earnings tools to view transaction history, individual payme
 
 ### Projects
 
-A Project defines your merchant configuration — accepted assets, networks, and settlement wallets. Most Prism tools default to your active Project. Only pass `--projectId` when managing multiple configurations. `getProjectOverview` is the recommended entry point for reading a Project's status.
+A Project is one merchant business. Most Prism tools default to your active Project. Only pass `--projectId` when managing multiple Projects. `getProjectOverview` is the recommended entry point for reading a Project's status.
+
+### Channels
+
+A Project sells through channels: `online` for a web store and `counter` for in-person sales, at most one of each. Accepted networks, currencies, FX, settlement wallets and API keys belong to a channel, not to the Project. Every settlement and wallet tool therefore needs `--channelId`; get it from `listChannels`. Use `addChannel` to add the second channel and `updateChannel` to rename a `counter` channel or change the store URL of an `online` one.
 
 For detailed Prism workflow patterns, see [references/prism-operations.md](references/prism-operations.md).
 
