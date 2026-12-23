@@ -8,21 +8,40 @@ Setting up a new merchant follows this sequence:
 
 1. **Authenticate**: Complete onboarding if not already authenticated (`fdx status`)
 2. **Discover the provider catalog**: `fdx read prism getProviderInfo --includeCountries true` — learn valid country codes, networks, and token symbols before creating the Project
-3. **Create a Project**: `fdx prism createProject` — sets storefront, platform, country, environment, settlement networks, currencies, and wallet source together, and activates the Project
-4. **Check for outstanding config**: `fdx read prism listMissingProjectSettings` — an empty list means nothing is left to fill in
-5. **Fill any gaps**: `fdx prism updateSettlementCurrencies` / `fdx prism updateSettlementFx` as needed
-6. **Create a Project Identify Token**: `fdx prism manageProjectIdentifyToken --action create --expiration <30d|180d|365d|none>` — the secret is returned **only once** on creation, so save it immediately
-7. **Invite staff** (optional): `fdx prism manageStaff --action invite`
-8. **Check status**: `fdx read prism getProjectOverview` — the recommended entry point for reading a Project's status going forward
+3. **Create a Project**: `fdx prism createProject --channelType <online|counter>` — sets the country, the environment and the first sales channel with its settlement networks, currencies, and wallet source together, and activates the Project. An `online` channel needs `--url`; a `counter` channel needs `--channelName`
+4. **Get the channel ID**: `fdx read prism listChannels` — every settlement, wallet and token-creation command below needs it as `--channelId`
+5. **Check for outstanding config**: `fdx read prism listMissingProjectSettings` — an empty list means nothing is left to fill in; an item with a `channelId` belongs to that channel
+6. **Fill any gaps**: `fdx prism updateSettlementCurrencies --channelId <id>` / `fdx prism updateSettlementFx --channelId <id>` as needed
+7. **Create a Project Identify Token**: `fdx prism manageProjectIdentifyToken --action create --name <name> --channelId <id> --expiration <30d|180d|365d|none>` — the secret is returned **only once** on creation, so save it immediately
+8. **Invite staff** (optional): `fdx prism manageStaff --action invite`
+9. **Check status**: `fdx read prism getProjectOverview` — the recommended entry point for reading a Project's status going forward
 
 ## Projects
 
-A Project defines your merchant configuration — accepted assets, networks, and settlement wallets. Think of it as a payment profile.
+A Project is one merchant business: its name, country, environment, staff and channels. Networks, currencies, wallets and the store URL belong to its [channels](#channels).
 
-- **Most tools default to your active Project** — only pass `--projectId` when managing multiple configurations
-- **Configuration sections** can be read and updated independently: `getSettlementSettings` reads networks, currencies, and FX settings in one call; `updateSettlementNetworks`, `updateSettlementCurrencies`, and `updateSettlementFx` update them individually; `resetSettlementDefaults` resets networks, currencies, or wallet source back to platform defaults
-- Use `--help` on `createProject`, `updateProjectDetails`, and the `updateSettlement*` tools for the exact JSON structures expected
+- **Most tools default to your active Project** — only pass `--projectId` when managing multiple Projects, except for `addChannel`, which always needs it
+- `updateProjectDetails` changes the name, platform, country or environment. Renaming the Project also renames its `online` channel
+- Use `--help` on `createProject` and `updateProjectDetails` for the exact JSON structures expected
 - `getProjectOverview` is the recommended entry point for reading a Project's overall status — prefer it over calling earnings/settlement/payment tools separately
+
+## Channels
+
+A Project has at most one `online` channel (a web store) and one `counter` channel (in-person sales). Payments settle to the wallet of the channel whose token quoted them.
+
+- **List**: `fdx read prism listChannels` — returns each channel's `id`, type, name, networks, currencies and wallet source. An empty list means the Project has no channel yet
+- **Add**: `fdx prism addChannel --projectId <id> --channelType <online|counter>` — either send the networks, currencies and wallet, or send `--copyFromChannelId <id>` to copy them and the FX settings from the other channel. Currency limits are not copied. A channel cannot be removed, so confirm the Project and the type with the merchant first
+- **Rename or change the store URL**: `fdx prism updateChannel --channelId <id>` with `--name` for a `counter` channel or `--url` for an `online` one
+- **Read settlement settings**: `fdx read prism getSettlementSettings --channelId <id>` — networks, currencies and FX settings in one call
+- **Update them individually**: `updateSettlementNetworks`, `updateSettlementCurrencies` and `updateSettlementFx`, each with `--channelId <id>`. They change that channel only
+- **Reset to platform defaults**: `fdx prism resetSettlementDefaults --channelId <id>` for networks, currencies or wallet source
+- Use `--help` on `addChannel` and the `updateSettlement*` tools for the exact JSON structures expected
+
+```bash
+# Start selling in person with the same networks, currencies and wallets as the web store
+fdx read prism listChannels --projectId "project-guid"
+fdx prism addChannel --projectId "project-guid" --channelType counter --channelName "Orchard Till" --copyFromChannelId "online-channel-guid"
+```
 
 ## Payment Monitoring Workflow
 
@@ -31,12 +50,13 @@ For a merchant checking on their business:
 1. **Quick overview**: `getRecentPayments` for recent activity with a timeframe filter (7d, 30d, 90d, 180d, 1y)
 2. **Revenue summary**: `getEarnings` for total earnings, optionally filtered by date range
 3. **Payment details**: `getPaymentDetails` for a specific payment — returns blockchain tx hash, chain info, asset amounts, payer address, status, settlement breakdown, and fee lines
-4. **Full history**: `listPayments` with pagination and sorting for complete transaction history
+4. **Full history**: `listPayments` with pagination and sorting for complete transaction history; `--channelIds` limits it to some channels
 
 ## Project Identify Token Management
 
-- **Create**: Tokens are generated with a name and an `expiration` of `30d`, `180d`, `365d`, or `none` (never expires). The secret is shown only at creation — if lost, delete the token and create a new one
+- **Create**: Tokens are generated with a name, the `channelId` they belong to, and an `expiration` of `30d`, `180d`, `365d`, or `none` (never expires). The secret is shown only at creation — if lost, delete the token and create a new one
 - **Disable vs Delete**: Disabling revokes access without removing the token (reversible). Deleting is permanent
+- **Channel**: A token stays on its channel. A point-of-sale terminal needs a token of a `counter` channel
 - **List**: Secret values are never returned in list responses
 
 ## Staff Management
@@ -83,9 +103,9 @@ fdx prism manageStaff --action revoke --projectId "project-guid" --staffId "staf
 
 ## Settlement Wallets
 
-Settlement wallets define where a Project's payments are received.
+Settlement wallets define where a channel's payments are received. Each channel has its own.
 
-- **Read**: `fdx read prism getWalletSettings` — the authoritative settlement destination: wallet source, the merchant's own saved addresses, and the effective receiving address per network
-- **Update**: `fdx prism updateWalletSettings --walletSource <fd-agent|own>` — `fd-agent` routes every network to the FD-managed agent wallet; `own` uses the merchant's own addresses, either one `--walletAddress` for every network or a per-network `--networkWallets` mapping (CAIP-2 network id → address)
+- **Read**: `fdx read prism getWalletSettings --channelId <id>` — the authoritative settlement destination: wallet source, the merchant's own saved addresses, and the effective receiving address per network
+- **Update**: `fdx prism updateWalletSettings --channelId <id> --walletSource <fd-agent|own>` — `fd-agent` routes every network to the FD-managed agent wallet given in `--walletAddress`; `own` uses the merchant's own addresses in a per-network `--networkWallets` mapping (CAIP-2 network id → address). Other channels keep their wallets
 - This moves real money — confirm the addresses with the merchant before calling `updateWalletSettings`, and verify the result with `getWalletSettings` afterward
 - Use `--help` on `updateWalletSettings` for the exact parameters
